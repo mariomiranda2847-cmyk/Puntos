@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Rabbit Fidelidad</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@300;400&display=swap');
+        :root { --gold: #f1c40f; --dark-bg: #121212; }
+        
+        body {
+            background-color: var(--dark-bg);
+            background-image: url('https://www.transparenttextures.com/patterns/dark-wood.png');
+            color: white; font-family: 'Roboto', sans-serif; text-align: center; margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        
+        /* --- ESTILOS DEL LOGO CIRCULAR --- */
+        .logo-container {
+            width: 150px; /* Tamaño del círculo */
+            height: 150px; /* Tamaño del círculo */
+            background-color: white; /* Fondo blanco para que resalte el logo */
+            border-radius: 50%; /* Esto hace que el contenedor sea circular */
+            border: 4px solid var(--gold); /* Borde dorado */
+            box-shadow: 0 0 25px rgba(241, 196, 15, 0.5); /* Resplandor dorado */
+            margin-bottom: 20px;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; /* Corta la imagen si se sale del círculo */
+            margin-top: 10px;
+        }
+        .logo-img { 
+            width: 95%; /* La imagen ocupa casi todo el contenedor */
+            height: auto; 
+            object-fit: contain; /* Asegura que el logo se vea completo sin estirarse */
+        }
+        /* --------------------------------- */
+
+        .app-title { font-family: 'Oswald', sans-serif; font-size: 2.2rem; color: #fceabb; text-transform: uppercase; margin: 0; letter-spacing: 2px; }
+        
+        .card {
+            background: rgba(30, 30, 30, 0.95); backdrop-filter: blur(10px);
+            border-radius: 25px; padding: 25px; border: 1px solid #444;
+            max-width: 360px; width: 100%; margin-top: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+        }
+        
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 25px 0; }
+        
+        .stamp {
+            width: 85px; height: 85px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; transition: all 0.3s; background: #222; border: 2px dashed #444; color: #666;
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        .active { 
+            background: radial-gradient(circle, #fceabb, #f1c40f); 
+            border: 2px solid #b38f00; color: black; 
+            box-shadow: 0 0 15px var(--gold); 
+            transform: scale(1.05);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #fceabb, #f1c40f); color: black; border: none;
+            padding: 18px; border-radius: 35px; font-family: 'Oswald', sans-serif; font-weight: bold;
+            width: 100%; font-size: 1.2rem; cursor: pointer; text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(241, 196, 15, 0.2);
+        }
+
+        .btn-turno {
+            background: #3498db; color: white; text-decoration: none; display: block;
+            padding: 16px; border-radius: 35px; font-family: 'Oswald', sans-serif;
+            margin-top: 15px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase;
+        }
+
+        .message { margin-top: 20px; color: #aaa; font-style: italic; min-height: 50px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="logo-container">
+        <img src="https://i.ibb.co/xkyGxTj/1000113740.png" class="logo-img">
+    </div>
+    <h1 class="app-title">Black Rabbit</h1>
+    <div style="color: #888; font-size: 0.8rem; letter-spacing: 3px; margin-top: 5px;">BARBER SHOP</div>
+
+    <div class="card">
+        <div style="font-family: 'Oswald'; color: var(--gold); margin-bottom: 10px;">TARJETA DE PUNTOS</div>
+        <div class="grid" id="stamp-grid"></div>
+        
+        <button class="btn-add" onclick="addStamp()">SUMAR VISITA</button>
+        
+        <div id="status-msg" class="message"></div>
+        
+        <hr style="border: 0; border-top: 1px solid #444; margin: 20px 0;">
+        
+        <a href="https://turnosconqr.com/barberiablackrabbits" class="btn-turno">
+            📅 AGENDAR TURNO ONLINE
+        </a>
+    </div>
+
+    <script>
+        let currentStamps = parseInt(localStorage.getItem('rabbit_points_v3')) || 0;
+        const grid = document.getElementById('stamp-grid');
+        const statusMsg = document.getElementById('status-msg');
+
+        function renderStamps() {
+            grid.innerHTML = '';
+            for (let i = 1; i <= 6; i++) {
+                const div = document.createElement('div');
+                div.className = i <= currentStamps ? 'stamp active' : 'stamp';
+                div.innerHTML = i <= currentStamps ? '🐇' : i;
+                grid.appendChild(div);
+            }
+            if (currentStamps >= 6) {
+                statusMsg.innerHTML = "<span style='color:var(--gold); font-weight:bold;'>¡CORTE GRATIS DISPONIBLE!</span><br><button onclick='resetStamps()' style='margin-top:10px; background:white; border:none; padding:10px 20px; border-radius:15px; font-weight:bold; cursor:pointer;'>CANJEAR Y REINICIAR</button>";
+            } else {
+                statusMsg.innerHTML = `Te faltan ${6 - currentStamps} visitas para tu premio.<br>¡Sigue sumando!`;
+            }
+        }
+
+        function addStamp() {
+            let pin = prompt("PIN del Barbero:");
+            if (pin === "1234") {
+                if (currentStamps < 6) {
+                    currentStamps++;
+                    localStorage.setItem('rabbit_points_v3', currentStamps);
+                    renderStamps();
+                }
+            } else if (pin !== null) {
+                alert("PIN incorrecto");
+            }
+        }
+
+        function resetStamps() {
+            let pin = prompt("PIN para canjear premio:");
+            if (pin === "1234") {
+                currentStamps = 0;
+                localStorage.setItem('rabbit_points_v3', 0);
+                renderStamps();
+                alert("¡Premio entregado! Tarjeta lista para empezar de nuevo.");
+            } else if (pin !== null) {
+                alert("PIN incorrecto");
+            }
+        }
+        renderStamps();
+    </script>
+</body>
+</html>
